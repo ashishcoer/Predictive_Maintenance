@@ -1,0 +1,12 @@
+# Define the Python package dependencies for the GitHub Actions workflow.
+# These versions ensure reproducibility across all CI/CD pipeline steps.
+huggingface_hub==0.32.6
+datasets==3.6.0
+pandas==2.2.2
+scikit-learn==1.6.0
+xgboost==2.1.4
+imbalanced-learn==0.12.4
+optuna==3.6.1
+mlflow==3.0.1
+joblib==1.5.1
+scipy==1.13.1
