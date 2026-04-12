@@ -5,12 +5,26 @@ on:
     branches:
       - main  # Automatically triggers on push to the main branch
 
+# Opt into Node.js 24 now — silences the Node.js 20 deprecation warnings
+# across all actions (checkout, etc.) and future-proofs the workflow
+# ahead of the June 2026 forced migration.
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+# Explicit read permission so GITHUB_TOKEN can authenticate git checkout.
+# Without this, actions/checkout fails with git exit code 128 on
+# runners that restrict default token permissions.
+permissions:
+  contents: read
+
 jobs:
 
   register-dataset:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Dependencies
         run: pip install -r engine_project/requirements.txt
       - name: Upload Dataset to Hugging Face Hub
@@ -23,6 +37,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Dependencies
         run: pip install -r engine_project/requirements.txt
       - name: Run Data Preparation
@@ -35,6 +51,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Dependencies
         run: pip install -r engine_project/requirements.txt
       - name: Start MLflow Server
@@ -51,6 +69,8 @@ jobs:
     needs: [model-training, data-prep, register-dataset]
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Dependencies
         run: pip install -r engine_project/requirements.txt
       - name: Push Files to Hugging Face Space
