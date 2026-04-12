@@ -68,7 +68,7 @@ best_s, best_n, best_m = 0, None, None
 for nm, Cls, pfn, fx in M:
     st = optuna.create_study(direction='maximize')
     st.optimize(mk_obj(Cls, pfn, **fx), n_trials=30)
-    mdl = Cls(**st.best_params, **fx); mdl.fit(X_r, y_r)
+    mdl = Cls(**pfn(st.best_trial), **fx); mdl.fit(X_r, y_r)
     yp = mdl.predict(X_tes); yprob = mdl.predict_proba(X_tes)[:,1]
     tn,fp,fn,tp = confusion_matrix(y_te,yp).ravel()
     sens=tp/(tp+fn); spec=tn/(tn+fp)
