@@ -10,7 +10,7 @@ jobs:
   register-dataset:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Install Dependencies
         run: pip install -r engine_project/requirements.txt
       - name: Upload Dataset to Hugging Face Hub
@@ -22,7 +22,7 @@ jobs:
     needs: register-dataset
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Install Dependencies
         run: pip install -r engine_project/requirements.txt
       - name: Run Data Preparation
@@ -34,7 +34,7 @@ jobs:
     needs: data-prep
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Install Dependencies
         run: pip install -r engine_project/requirements.txt
       - name: Start MLflow Server
@@ -50,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [model-training, data-prep, register-dataset]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Install Dependencies
         run: pip install -r engine_project/requirements.txt
       - name: Push Files to Hugging Face Space
