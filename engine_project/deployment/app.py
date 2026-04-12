@@ -63,7 +63,7 @@ coolant_temp = st.number_input(
     help='Engine coolant temperature in °C. Normal range: 74–83 °C.'
 )
 
-# ── Assemble input dataframe ──────────────────────────────────────────────
+# ── Assemble raw sensor input ─────────────────────────────────────────────
 # Column names must exactly match those used during model training.
 input_data = pd.DataFrame([{
     'Engine rpm':       engine_rpm,
@@ -73,6 +73,29 @@ input_data = pd.DataFrame([{
     'lub oil temp':     lub_oil_temp,
     'Coolant temp':     coolant_temp,
 }])
+
+# ── Feature engineering — must match prep.py exactly ─────────────────────
+# The model was trained on 12 features (6 raw + 6 engineered).
+# The saved Pipeline handles StandardScaling internally.
+eps = 1e-6
+input_data['pressure_ratio_fuel_coolant'] = (
+    input_data['Fuel pressure'] / (input_data['Coolant pressure'] + eps)
+)
+input_data['temp_delta_oil_coolant'] = (
+    input_data['lub oil temp'] - input_data['Coolant temp']
+)
+input_data['lub_pressure_per_rpm'] = (
+    (input_data['Lub oil pressure'] / (input_data['Engine rpm'] + eps)) * 1000
+)
+input_data['coolant_pressure_per_rpm'] = (
+    (input_data['Coolant pressure'] / (input_data['Engine rpm'] + eps)) * 1000
+)
+input_data['thermal_stress_index'] = (
+    (input_data['lub oil temp'] + input_data['Coolant temp']) / 2
+)
+input_data['pressure_diff_fuel_lub'] = (
+    input_data['Fuel pressure'] - input_data['Lub oil pressure']
+)
 
 # ── Prediction ────────────────────────────────────────────────────────────
 if st.button('Predict Engine Condition'):
